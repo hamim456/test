@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Gallery — MD Hamim Khan</title>
+    <meta name="description" content="Explore the visual journey of MD Hamim Khan - event organizer, textile engineer, and startup founder.">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Visual Gallery — MD Hamim Khan">
+    <meta property="og:description" content="Explore the visual journey of MD Hamim Khan - national event organizer, textile engineer, and founder of Print Solution.">
+    <meta property="og:image" content="./ME/0.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Visual Gallery — MD Hamim Khan">
+    <meta property="twitter:description" content="Explore the visual journey of MD Hamim Khan - national event organizer, textile engineer, and founder of Print Solution.">
+    <meta property="twitter:image" content="./ME/0.jpg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- BoxIcons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#0F172A',
+                        darker: '#1E293B',
+                        card: '#FFFFFF',
+                        primary: '#2563EB',
+                        secondary: '#06B6D4',
+                        bglight: '#F8FAFC',
+                        muted: '#64748B',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <!-- Babel for in-browser JSX parsing -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Pinterest-style Masonry Layout */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 24px;
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        .gallery-card {
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 24px;
+            break-inside: avoid;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .gallery-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.12);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        .gallery-filter-btn {
+            padding: 8px 24px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            background: white;
+            color: #64748B;
+        }
+
+        .gallery-filter-btn.active {
+            background: #2563EB;
+            color: white;
+            border-color: #2563EB;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+        }
+
+        .gallery-filter-btn:hover:not(.active) {
+            border-color: rgba(37, 99, 235, 0.3);
+            color: #2563EB;
+            background: rgba(37, 99, 235, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-bglight text-dark antialiased overflow-x-hidden">
+
+    <!-- Ambient backdrop blobs -->
+    <div class="fixed inset-0 z-[-1] pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary/5 blur-[120px]"></div>
+    </div>
+
+    <!-- React Root -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        const NAV_LINKS = [
+            { name: 'Home', href: 'index.html#home' },
+            { name: 'About', href: 'index.html#about' },
+            { name: 'Startup', href: 'index.html#startup' },
+            { name: 'Skills', href: 'index.html#skills' },
+            { name: 'Gallery', href: 'gallery.html' },
+            { name: 'Contact', href: 'index.html#contact' },
+        ];
+
+        const GALLERY_ITEMS = [
+            // ==========================================
+            // Sorted Globally by File Numbers for "All" Tab
+            // ==========================================
+            { id: 1, category: 'Me', img: './ME/0.jpg' },
+            { id: 2, category: 'Clubs', img: './CLUbs/1.jpg' },
+            { id: 3, category: 'Events', img: './Event/2.jpg' },
+            { id: 4, category: 'Clubs', img: './CLUbs/3.jpg' },
+            { id: 5, category: 'Events', img: './Event/3.jpg' },
+            { id: 6, category: 'Clubs', img: './CLUbs/4.jpg' },
+            { id: 7, category: 'Events', img: './Event/4.jpg' },
+            { id: 8, category: 'Clubs', img: './CLUbs/5.jpg' },
+            { id: 9, category: 'Clubs', img: './CLUbs/6.jpg' },
+            { id: 10, category: 'Clubs', img: './CLUbs/7.jpg' },
+            { id: 11, category: 'Clubs', img: './CLUbs/8.jpg' },
+            { id: 12, category: 'Events', img: './Event/9.jpg' },
+            { id: 13, category: 'Events', img: './Event/10.jpg' },
+            { id: 14, category: 'Events', img: './Event/11.jpg' },
+            { id: 15, category: 'Events', img: './Event/12.jpg' },
+            { id: 16, category: 'Events', img: './Event/13.jpg' },
+            { id: 17, category: 'Events', img: './Event/14.jpg' },
+            { id: 18, category: 'Events', img: './Event/15.jpg' },
+            { id: 19, category: 'Events', img: './Event/16.jpeg' },
+            { id: 20, category: 'Clubs', img: './CLUbs/18.jpg' },
+            { id: 21, category: 'Clubs', img: './CLUbs/19.jpg' },
+            { id: 22, category: 'Clubs', img: './CLUbs/20.jpg' },
+            { id: 23, category: 'Clubs', img: './CLUbs/21.jpg' },
+            { id: 24, category: 'Clubs', img: './CLUbs/22.jpg' },
+            { id: 25, category: 'Clubs', img: './CLUbs/23.jpg' },
+            { id: 26, category: 'Events', img: './Event/24.jpg' },
+            { id: 27, category: 'Events', img: './Event/25.jpg' },
+            
+            // Startup Category
+            { id: 28, category: 'Startup', img: './Print Solution Logo.jpg' }
+        ];
+
+        const Navbar = () => {
+            const [scrolled, setScrolled] = useState(false);
+            const [mobileOpen, setMobileOpen] = useState(false);
+            
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <>
+                <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'light-nav py-3' : 'nav-top py-5'}`}>
+                    <div className="container mx-auto px-6 md:px-12 flex justify-between items-center">
+                        <a href="index.html" className="text-xl font-display font-bold tracking-tight">
+                            <span className="text-gradient">Hamim</span><span className="text-dark/30">.</span>
+                        </a>
+                        <div className="hidden lg:flex gap-1 items-center bg-white/60 backdrop-blur border border-slate-200/60 rounded-full px-2 py-1.5 shadow-sm">
+                            {NAV_LINKS.map(link => (
+                                <a key={link.name} href={link.href} className="text-slate-600 hover:text-primary hover:bg-primary/8 transition-all text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded-full">
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+                        <div className="hidden lg:flex items-center gap-3">
+                            <a href="index.html#contact" className="btn-primary text-sm">Let's Talk <i className='bx bx-right-arrow-alt text-base'></i></a>
+                        </div>
+                        <div className="lg:hidden flex items-center gap-3">
+                            <button onClick={() => setMobileOpen(!mobileOpen)} className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+                                <i className={`bx ${mobileOpen ? 'bx-x' : 'bx-menu'} text-xl`}></i>
+                            </button>
+                        </div>
+                    </div>
+                </nav>
+                {mobileOpen && (
+                    <motion.div 
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="fixed top-16 left-4 right-4 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl p-4 flex flex-col gap-1 lg:hidden"
+                    >
+                        {NAV_LINKS.map(link => (
+                            <a key={link.name} href={link.href} onClick={() => setMobileOpen(false)} className="text-slate-700 hover:text-primary hover:bg-primary/6 font-medium px-4 py-3 rounded-xl transition-all text-sm">
+                                {link.name}
+                            </a>
+                        ))}
+                        <a href="index.html#contact" onClick={() => setMobileOpen(false)} className="btn-primary text-center mt-2 justify-center">Let's Talk</a>
+                    </motion.div>
+                )}
+                </>
+            );
+        };
+
+        const GalleryPage = () => {
+            const [filter, setFilter] = useState('All');
+            const [lightboxImage, setLightboxImage] = useState(null);
+
+            const filteredItems = filter === 'All' 
+                ? GALLERY_ITEMS 
+                : GALLERY_ITEMS.filter(item => item.category === filter);
+
+            return (
+                <div className="min-h-screen flex flex-col justify-between pt-32 pb-16 px-6">
+                    <div className="grid-overlay"></div>
+                    
+                    <div className="container mx-auto max-w-6xl">
+                        {/* Header */}
+                        <div className="text-center mb-16">
+                            <span className="inline-block section-badge mb-4">Portfolio Collection</span>
+                            <h1 className="text-4xl md:text-6xl font-display font-bold text-dark mb-4 tracking-tight">
+                                Visual <span className="text-gradient">Gallery</span>
+                            </h1>
+                            <p className="text-slate-500 max-w-xl mx-auto font-light leading-relaxed">
+                                A curated look into my operational leadership, event organizational work, club presets, and startup operations.
+                            </p>
+                        </div>
+
+                        {/* Filters */}
+                        <div className="flex flex-wrap justify-center gap-3 mb-12">
+                            {['All', 'Events', 'Clubs', 'Startup', 'Me'].map(cat => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setFilter(cat)}
+                                    className={`gallery-filter-btn ${filter === cat ? 'active' : ''}`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Masonry Grid */}
+                        <motion.div 
+                            layout
+                            className="masonry-grid"
+                        >
+                            <AnimatePresence mode="popLayout">
+                                {filteredItems.map(item => (
+                                    <motion.div
+                                        layout
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.9 }}
+                                        transition={{ duration: 0.3 }}
+                                        key={item.id}
+                                        className="gallery-card group cursor-pointer overflow-hidden rounded-3xl"
+                                        onClick={() => setLightboxImage(item)}
+                                    >
+                                        <div className="relative overflow-hidden w-full h-auto">
+                                            <img 
+                                                src={item.img} 
+                                                alt="Gallery Item" 
+                                                className="w-full h-auto block object-contain group-hover:scale-105 transition-transform duration-500 rounded-3xl" 
+                                            />
+                                            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-3xl">
+                                                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center text-white text-2xl">
+                                                    <i className='bx bx-zoom-in'></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </AnimatePresence>
+                        </motion.div>
+                    </div>
+
+                    {/* Lightbox Modal */}
+                    <AnimatePresence>
+                        {lightboxImage && (
+                            <motion.div 
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-6 cursor-pointer"
+                                onClick={() => setLightboxImage(null)}
+                            >
+                                <div className="absolute top-6 right-6 text-white text-3xl hover:text-primary transition-colors">
+                                    <i className='bx bx-x'></i>
+                                </div>
+                                <motion.div 
+                                    initial={{ scale: 0.9, y: 20 }}
+                                    animate={{ scale: 1, y: 0 }}
+                                    exit={{ scale: 0.9, y: 20 }}
+                                    className="max-w-5xl w-full max-h-[85vh] bg-transparent rounded-3xl overflow-hidden flex items-center justify-center cursor-default"
+                                    onClick={e => e.stopPropagation()}
+                                >
+                                    <img 
+                                        src={lightboxImage.img} 
+                                        alt="Lightbox Preview" 
+                                        className="max-w-full max-h-[80vh] object-contain rounded-3xl shadow-2xl" 
+                                    />
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Footer */}
+                    <footer className="mt-20 border-t border-slate-200/80 pt-8 text-center text-slate-500 text-sm">
+                        <p className="font-medium">Crafted with 🤍 by <span className="text-dark font-bold">MD Hamim Khan</span> • © 2026</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="font-sans">
+                    <Navbar />
+                    <GalleryPage />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
